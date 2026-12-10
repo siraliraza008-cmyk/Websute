@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Affiliate link safety: don't crawl placeholder example links
+Disallow: /posts/best-wireless-earbuds-under-50.html
+
+Sitemap: /sitemap.xml
