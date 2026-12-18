@@ -1,0 +1,113 @@
+# ============================================================================
+# ProductVid configuration
+# Copy this file to config/config.yaml and edit it. config/config.yaml is the
+# file the pipeline reads; this example is used as the base defaults.
+# ============================================================================
+
+amazon:
+  # Your Associates tag, e.g. "mygamestore-20". REQUIRED for affiliate links.
+  # Can be overridden with the AMAZON_AFFILIATE_TAG environment variable.
+  affiliate_tag: "YOUR-TAG-20"
+  # Marketplace host — amazon.com, amazon.co.uk, amazon.de, amazon.in, ...
+  # Can be overridden with AMAZON_MARKETPLACE.
+  marketplace: "amazon.com"
+  # Best Sellers category (node) to scrape. Examples:
+  #   electronics, home-garden, kitchen, beauty, sporting-goods,
+  #   toys-and-games, office-products, pet-supplies, hpc, fashion
+  category: "electronics"
+  # How many bestseller products to inspect per run (top N of the list).
+  scan_top_n: 12
+  # Skip products already published (tracked in data/published.json).
+  skip_published: true
+  # Only pick products with at least this many images we can download.
+  min_images: 3
+  # Politely space out requests to Amazon.
+  request_delay_seconds: 2.5
+  request_timeout_seconds: 25
+  max_retries: 2
+  # Set a residential proxy if Amazon blocks the datacenter IP (optional).
+  # proxy: "http://user:pass@host:port"
+
+scraper:
+  # Rotate realistic browser User-Agents when fetching pages.
+  user_agents:
+    - "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    - "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15"
+    - "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
+    - "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0"
+  accept_language: "en-US,en;q=0.9"
+  # Amazon product image URLs can be requested at a chosen width by editing
+  # the `._AC_..._` / `._SL..._` segment. 0 = keep original size.
+  image_max_width: 1600
+  max_images_per_amazon_listing: 8
+
+pipeline:
+  # Where per-run working folders and finished videos go.
+  work_dir: "work"
+  output_dir: "output"
+  published_db: "data/published.json"
+
+video:
+  # Output presets: horizontal 1920x1080 or vertical 1080x1920 (Shorts).
+  orientation: "horizontal"    # horizontal | vertical
+  width: 1920
+  height: 1080
+  fps: 30
+  # Seconds each product image stays on screen (before transitions).
+  seconds_per_image: 3.8
+  # Cross-dissolve between slides.
+  transition_seconds: 0.45
+  # Opening title card + closing call-to-action card durations.
+  intro_seconds: 2.8
+  outro_seconds: 3.6
+  # Audio
+  music_volume: 0.55          # 0..1, applied before loudness normalization
+  fade_in_seconds: 1.5
+  fade_out_seconds: 2.5
+  target_lufs: -14.0          # YouTube-friendly loudness
+  # Fonts (relative paths are resolved from the repo root).
+  font_regular: "assets/fonts/Poppins-Medium.ttf"
+  font_bold: "assets/fonts/Poppins-Bold.ttf"
+  font_extrabold: "assets/fonts/Poppins-ExtraBold.ttf"
+  font_semibold: "assets/fonts/Poppins-SemiBold.ttf"
+  # Minimum number of images required to build a video.
+  min_slides: 3
+
+youtube:
+  # Google Cloud OAuth "Desktop app" client JSON. See README for setup.
+  client_secret_file: "secrets/client_secret.json"
+  # Where the refreshable OAuth token is cached after the first authorization.
+  token_file: "secrets/token.json"
+  # privacyStatus: private | unlisted | public
+  privacy_status: "private"
+  # Optional ISO-8601 publish time (requires privacy_status: private),
+  # e.g. "2026-12-20T15:00:00Z". Leave empty to publish immediately.
+  publish_at: ""
+  category_id: "28"           # 28 = Science & Technology, 22 = People & Blogs
+  made_for_kids: false
+  # YouTube requires disclosure when content is AI-generated / altered.
+  # Our videos are image slideshows, so set this true only if you add
+  # synthetic voiceover/alterations that would mislead viewers.
+  synthetic_media: false
+  # Declares whether the video includes paid product placement.
+  paid_product_placement: true
+  notify_subscribers: true
+  # Upload as playlist item (optional playlist ID).
+  playlist_id: ""
+  # Generate a thumbnail from the product's first image.
+  custom_thumbnail: true
+
+copy:
+  # Disclosure required by the Amazon Associates Operating Agreement.
+  affiliate_disclosure: "As an Amazon Associate I earn from qualifying purchases."
+  # Extra footer appended to every description.
+  hashtags: "#amazonbestseller #amazonfinds #productreview"
+  # Max length of tags list count.
+  max_tags: 12
+  # First comment (top-level). The API cannot pin it — uploader prints a
+  # reminder to pin in YouTube Studio. Set include_link_in_comment: false to skip.
+  first_comment_template: |
+    🛒 {title}
+    👉 {affiliate_link}
+    {disclosure}
+  include_link_in_comment: true

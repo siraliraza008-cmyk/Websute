@@ -1,0 +1,96 @@
+name: Daily Amazon product video
+
+on:
+  schedule:
+    # Runs once a day at 14:00 UTC. Adjust to your audience's prime time.
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+    inputs:
+      category:
+        description: "Amazon Best Sellers category node (e.g. electronics, kitchen)"
+        required: false
+        type: string
+      asin:
+        description: "Specific ASIN (optional — skips bestseller picking)"
+        required: false
+        type: string
+      dry_run:
+        description: "Build the video only; do not upload"
+        required: false
+        type: boolean
+        default: false
+      privacy:
+        description: "YouTube privacy: private | unlisted | public"
+        required: false
+        default: "private"
+        type: choice
+        options: [private, unlisted, public]
+
+concurrency:
+  group: daily-video
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  make-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      AMAZON_AFFILIATE_TAG: ${{ secrets.AMAZON_AFFILIATE_TAG }}
+      AMAZON_MARKETPLACE: ${{ vars.AMAZON_MARKETPLACE || 'amazon.com' }}
+      YOUTUBE_CLIENT_SECRET_FILE: secrets/client_secret.json
+      YOUTUBE_TOKEN_FILE: secrets/token.json
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Write YouTube credentials from repository secrets
+        env:
+          CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+          TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+        run: |
+          mkdir -p secrets
+          printf '%s' "$CLIENT_SECRET_JSON" > secrets/client_secret.json
+          printf '%s' "$TOKEN_JSON" > secrets/token.json
+          chmod 600 secrets/*.json
+
+      - name: Validate setup
+        run: python -m productvid check
+
+      - name: Run pipeline
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.category }}" ]; then ARGS="$ARGS --category ${{ inputs.category }}"; fi
+          if [ -n "${{ inputs.asin }}" ]; then ARGS="$ARGS --asin ${{ inputs.asin }}"; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          else
+            ARGS="$ARGS --privacy ${{ inputs.privacy || 'private' }}"
+          fi
+          echo "Running: python -m productvid run $ARGS"
+          python -m productvid run $ARGS
+
+      - name: Upload artifacts (video + metadata)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: productvid-output-${{ github.run_number }}
+          path: |
+            output/
+            data/published.json
+          if-no-files-found: ignore
+          retention-days: 14

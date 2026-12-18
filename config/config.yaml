@@ -1,0 +1,67 @@
+# ProductVid — active configuration.
+# `config/config.example.yaml` documents every option and is merged in as the
+# defaults base. Credentials live in `secrets/` (git-ignored); the affiliate
+# tag below is safe to commit (it is public in every link anyway).
+
+amazon:
+  affiliate_tag: "YOUR-TAG-20"   # <-- REPLACE with your Amazon Associates tag
+  marketplace: "amazon.com"
+  category: "electronics"
+  scan_top_n: 12
+  skip_published: true
+  min_images: 3
+  request_delay_seconds: 2.5
+  request_timeout_seconds: 25
+  max_retries: 2
+
+scraper:
+  accept_language: "en-US,en;q=0.9"
+  image_max_width: 1600
+  max_images_per_amazon_listing: 8
+
+pipeline:
+  work_dir: "work"
+  output_dir: "output"
+  published_db: "data/published.json"
+
+video:
+  orientation: "horizontal"
+  width: 1920
+  height: 1080
+  fps: 30
+  seconds_per_image: 3.8
+  transition_seconds: 0.45
+  intro_seconds: 2.8
+  outro_seconds: 3.6
+  music_volume: 0.55
+  fade_in_seconds: 1.5
+  fade_out_seconds: 2.5
+  target_lufs: -14.0
+  font_regular: "assets/fonts/Poppins-Medium.ttf"
+  font_bold: "assets/fonts/Poppins-Bold.ttf"
+  font_extrabold: "assets/fonts/Poppins-ExtraBold.ttf"
+  font_semibold: "assets/fonts/Poppins-SemiBold.ttf"
+  min_slides: 3
+
+youtube:
+  client_secret_file: "secrets/client_secret.json"
+  token_file: "secrets/token.json"
+  privacy_status: "private"
+  publish_at: ""
+  category_id: "28"
+  made_for_kids: false
+  synthetic_media: false
+  paid_product_placement: true
+  notify_subscribers: true
+  playlist_id: ""
+  custom_thumbnail: true
+
+copy:
+  affiliate_disclosure: "As an Amazon Associate I earn from qualifying purchases."
+  hashtags: "#amazonbestseller #amazonfinds #productreview"
+  max_tags: 12
+  include_link_in_comment: true
+  first_comment_template: |
+    🛒 {title}
+    👉 {affiliate_link}
+    {disclosure}

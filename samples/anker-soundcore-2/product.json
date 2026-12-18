@@ -1,0 +1,20 @@
+{
+  "asin": "B01MTB55WH",
+  "title": "Anker Soundcore 2 Portable Bluetooth Speaker with 12W Stereo Sound, 24-Hour Playtime, IPX7 Waterproof, Wireless Speaker with Built-In Mic for Home, Shower, Outdoors",
+  "url": "https://www.amazon.com/dp/B01MTB55WH",
+  "category": "electronics",
+  "rank": 1,
+  "price": "$39.99",
+  "rating": 4.6,
+  "review_count": 148230,
+  "brand": "Anker",
+  "features": [
+    "Unbelievable sound: 12W of pure audio power with enhanced bass from dual neodymium stereo drivers",
+    "24-hour playtime: play all day and night on a single charge",
+    "IPX7 waterproof: fully waterproof so you can take it anywhere",
+    "Built-in microphone: take hands-free calls with a single button press"
+  ],
+  "image_files": ["01-white.jpg", "02-lifestyle.jpg", "03-front.jpg"],
+  "affiliate_link": "https://www.amazon.com/dp/B01MTB55WH/?tag=YOUR-TAG-20&linkCode=ll1&language=en_US",
+  "is_amazon_bestseller": true
+}

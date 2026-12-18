@@ -1,0 +1,30 @@
+# Environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets — never commit these
+secrets/
+client_secret*.json
+token*.json
+.env
+
+# Pipeline artifacts
+output/
+work/
+data/
+*.egg-info/
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Distribution artifacts (zips are published as GitHub Release assets instead)
+*.zip
+downloads/
